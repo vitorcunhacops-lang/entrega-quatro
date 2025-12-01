@@ -1,0 +1,150 @@
+CREATE TABLE Autor (
+    id_autor INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Livro (
+    id_livro INT PRIMARY KEY AUTO_INCREMENT,
+    titulo VARCHAR(150) NOT NULL,
+    ano_publicacao INT,
+    id_autor INT,
+    FOREIGN KEY (id_autor) REFERENCES Autor(id_autor)
+);
+
+CREATE TABLE Aluno (
+    id_aluno INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    matricula VARCHAR(20) UNIQUE NOT NULL
+);
+
+CREATE TABLE Emprestimo (
+    id_emprestimo INT PRIMARY KEY AUTO_INCREMENT,
+    id_aluno INT NOT NULL,
+    id_livro INT NOT NULL,
+    data_emprestimo DATE NOT NULL,
+    data_devolucao DATE,
+    FOREIGN KEY (id_aluno) REFERENCES Aluno(id_aluno),
+    FOREIGN KEY (id_livro) REFERENCES Livro(id_livro)
+);
+
+CREATE TABLE Categoria (
+    id_categoria INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE LivroCategoria (
+    id_livro INT,
+    id_categoria INT,
+    PRIMARY KEY (id_livro, id_categoria),
+    FOREIGN KEY (id_livro) REFERENCES Livro(id_livro),
+    FOREIGN KEY (id_categoria) REFERENCES Categoria(id_categoria)
+);
+
+INSERT INTO Autor (nome) VALUES
+('Machado de Assis'),
+('J. K. Rowling'),
+('George Orwell');
+
+INSERT INTO Livro (titulo, ano_publicacao, id_autor) VALUES
+('Dom Casmurro', 1899, 1),
+('Harry Potter e a Pedra Filosofal', 1997, 2),
+('1984', 1949, 3);
+
+INSERT INTO Aluno (nome, matricula) VALUES
+('Carlos Mendes', '2023001'),
+('Marina Duarte', '2023002');
+
+INSERT INTO Emprestimo (id_aluno, id_livro, data_emprestimo, data_devolucao) VALUES
+(1, 1, '2025-02-01', NULL),
+(2, 2, '2025-02-03', '2025-02-10');
+
+INSERT INTO Categoria (nome) VALUES
+('Romance'),
+('Fantasia'),
+('Ficção Científica');
+
+INSERT INTO LivroCategoria (id_livro, id_categoria) VALUES
+(1, 1),
+(2, 2),
+(3, 3);
+
+-- 1. Listar livros com seus autores
+SELECT l.titulo, a.nome AS autor
+FROM Livro l
+JOIN Autor a ON l.id_autor = a.id_autor;
+
+-- 2. Empréstimos em aberto
+SELECT e.id_emprestimo, a.nome AS aluno, l.titulo, e.data_emprestimo
+FROM Emprestimo e
+JOIN Aluno a ON e.id_aluno = a.id_aluno
+JOIN Livro l ON e.id_livro = l.id_livro
+WHERE e.data_devolucao IS NULL;
+
+-- 3. Livros por categoria
+SELECT c.nome AS categoria, l.titulo
+FROM LivroCategoria lc
+JOIN Livro l ON lc.id_livro = l.id_livro
+JOIN Categoria c ON lc.id_categoria = c.id_categoria;
+
+-- 4. Buscar alunos por matrícula
+SELECT * FROM Aluno
+WHERE matricula LIKE '2023%';
+
+-- 5. Últimos livros emprestados
+SELECT l.titulo, e.data_emprestimo
+FROM Emprestimo e
+JOIN Livro l ON e.id_livro = l.id_livro
+ORDER BY e.data_emprestimo DESC
+LIMIT 5;
+
+-- UPDATES
+UPDATE Aluno
+SET nome = 'Carlos A. Mendes'
+WHERE id_aluno = 1;
+
+UPDATE Livro
+SET ano_publicacao = 1900
+WHERE id_livro = 1;
+
+UPDATE Emprestimo
+SET data_devolucao = '2025-02-12'
+WHERE id_emprestimo = 1;
+
+-- DELETES
+DELETE FROM LivroCategoria
+WHERE id_livro = 3 AND id_categoria = 3;
+
+DELETE FROM Emprestimo
+WHERE id_emprestimo = 2;
+
+DELETE FROM Categoria
+WHERE id_categoria = 2;
+
+# Sistema de Biblioteca Escolar – Scripts SQL
+
+Repositório contendo os arquivos SQL utilizados para criação e manipulação dos dados do sistema de biblioteca.
+
+## Arquivos incluídos
+- create_tables.sql  
+- insert_data.sql  
+- select_queries.sql  
+- update_delete.sql  
+
+## Como executar
+1. Criar o banco:
+   CREATE DATABASE biblioteca;
+   USE biblioteca;
+
+2. Executar:
+   - create_tables.sql
+   - insert_data.sql
+
+3. Testar:
+   - select_queries.sql
+   - update_delete.sql
+
+## Ambiente recomendado
+- MySQL Workbench ou DBeaver
+- MySQL 5.7+ ou MariaDB
+
+
